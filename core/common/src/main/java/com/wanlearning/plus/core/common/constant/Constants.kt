@@ -10,4 +10,5 @@ object Constants {
     const val WRITE_TIMEOUT = 15L
     const val PAGE_SIZE = 20
     const val CACHE_SIZE = 10 * 1024 * 1024L // 10MB
+    const val CACHE_DIR = "cache/wanandroid"
 }

@@ -40,22 +40,8 @@ data class Tag(
  * 分页数据封装
  */
 @Serializable
-data class PaginateData<T>(
+data class PageData<T>(
     val datas: List<T> = emptyList(),
-    val curPage: Int = 0,
-    @SerialName("pageCount")
-    val pageCount: Int = 0,
-    val total: Int = 0,
-    val offset: Int = 0,
-    val size: Int = 0
-)
-
-/**
- * 首页文章列表响应
- */
-@Serializable
-data class ArticleListResponse(
-    val datas: List<Article> = emptyList(),
     val curPage: Int = 0,
     @SerialName("pageCount")
     val pageCount: Int = 0,
