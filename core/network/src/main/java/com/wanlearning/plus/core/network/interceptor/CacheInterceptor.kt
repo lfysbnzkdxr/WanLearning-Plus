@@ -5,6 +5,7 @@ import okhttp3.CacheControl
 import okhttp3.Interceptor
 import okhttp3.Response
 import java.util.concurrent.TimeUnit
+import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
@@ -13,7 +14,7 @@ import javax.inject.Singleton
  * - 离线：读取缓存（7天内）
  */
 @Singleton
-class CacheInterceptor : Interceptor {
+class CacheInterceptor @Inject constructor() : Interceptor {
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
