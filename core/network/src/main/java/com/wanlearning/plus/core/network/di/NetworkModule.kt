@@ -1,5 +1,6 @@
 package com.wanlearning.plus.core.network.di
 
+import android.content.Context
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import com.wanlearning.plus.core.common.constant.Constants
 import com.wanlearning.plus.core.network.api.WanAndroidApi
@@ -8,6 +9,7 @@ import com.wanlearning.plus.core.network.interceptor.CacheInterceptor
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import kotlinx.serialization.json.Json
 import okhttp3.Cache
@@ -15,7 +17,6 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
-import java.io.File
 import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
 
@@ -34,9 +35,10 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideCache(): Cache {
+    fun provideCache(@ApplicationContext context: Context): Cache {
+        val cacheDir = java.io.File(context.cacheDir, "wanandroid")
         return Cache(
-            directory = File(Constants.CACHE_DIR),
+            directory = cacheDir,
             maxSize = Constants.CACHE_SIZE
         )
     }

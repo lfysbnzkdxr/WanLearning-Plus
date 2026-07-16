@@ -1,7 +1,10 @@
 package com.wanlearning.plus.core.network.interceptor
 
 import com.wanlearning.plus.core.common.datastore.TokenManager
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import okhttp3.Interceptor
 import okhttp3.Response
 import javax.inject.Inject
@@ -9,20 +12,35 @@ import javax.inject.Singleton
 
 /**
  * 自动附加 Token 到请求头的拦截器
- * 玩 Android API 使用 Cookie 认证，但部分接口需要 set-cookie 中的 token
+ * - Token 缓存在内存中，避免在 OkHttp 分发线程上执行 DataStore 磁盘 I/O
+ * - 应用启动时异步预加载 Token
+ * - 登录/登出后通过 [updateToken] 更新缓存
  */
 @Singleton
 class AuthInterceptor @Inject constructor(
     private val tokenManager: TokenManager
 ) : Interceptor {
 
+    @Volatile
+    private var cachedToken: String? = null
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    init {
+        // 异步预加载 Token，避免在 intercept 中阻塞 OkHttp 分发线程
+        scope.launch {
+            cachedToken = tokenManager.getToken()
+        }
+    }
+
+    /** 登录/登出后调用，更新缓存的 Token */
+    fun updateToken(token: String?) {
+        cachedToken = token
+    }
+
     override fun intercept(chain: Interceptor.Chain): Response {
         val originalRequest = chain.request()
-
-        // 获取 Token
-        val token = runBlocking {
-            tokenManager.getToken()
-        }
+        val token = cachedToken
 
         if (!token.isNullOrEmpty()) {
             val authenticatedRequest = originalRequest.newBuilder()
