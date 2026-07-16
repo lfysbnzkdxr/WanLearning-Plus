@@ -2,9 +2,16 @@ package com.wanlearning.plus.core.database.entity
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 
-@Entity(tableName = "articles")
+@Entity(
+    tableName = "articles",
+    indices = [
+        Index(value = ["page"]),
+        Index(value = ["publish_time"])
+    ]
+)
 data class ArticleEntity(
     @PrimaryKey
     val id: Long,

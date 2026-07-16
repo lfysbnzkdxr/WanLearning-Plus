@@ -134,6 +134,16 @@ fun ArticleScreen(
                             loadUrl(url)
                         }
                     },
+                    update = { webView ->
+                        // Handle URL updates if needed
+                    },
+                    onRelease = { webView ->
+                        webView.stopLoading()
+                        webView.webViewClient = WebViewClient()
+                        webView.webChromeClient = WebChromeClient()
+                        webView.removeAllViews()
+                        webView.destroy()
+                    },
                     modifier = Modifier.fillMaxSize()
                 )
 
