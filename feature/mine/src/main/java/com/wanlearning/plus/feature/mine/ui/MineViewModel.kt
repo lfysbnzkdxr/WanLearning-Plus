@@ -17,8 +17,8 @@ import javax.inject.Inject
 data class MineUiState(
     val isLogin: Boolean = false,
     val username: String? = null,
-    val coinInfo: UiState<CoinInfo> = UiState.Loading,
-    val collectList: UiState<List<Article>> = UiState.Loading,
+    val coinInfo: UiState<CoinInfo> = UiState.Empty,
+    val collectList: UiState<List<Article>> = UiState.Empty,
     val collects: List<Article> = emptyList(),
     val currentPage: Int = 0,
     val isLoadMore: Boolean = false,
@@ -46,8 +46,8 @@ class MineViewModel @Inject constructor(
                     loadCollectList(0)
                 } else {
                     _uiState.value = _uiState.value.copy(
-                        coinInfo = UiState.Loading,
-                        collectList = UiState.Loading,
+                        coinInfo = UiState.Empty,
+                        collectList = UiState.Empty,
                         collects = emptyList()
                     )
                 }
