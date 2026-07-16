@@ -3,10 +3,23 @@
 /local.properties
 /.idea
 .DS_Store
-/build
+build/
 /captures
 .externalNativeBuild
 .cxx
 
 # 项目设计方案（不提交）
 项目设计方案.md
+
+# Android generated
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+*.log
+*.hprof
+*.orig
+
+# Kotlin
+*.kotlin_module
