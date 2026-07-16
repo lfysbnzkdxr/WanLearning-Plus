@@ -57,4 +57,7 @@ dependencies {
 
     // Coil
     implementation(libs.coil.compose)
+
+    // Testing
+    testImplementation(project(":core:testing"))
 }

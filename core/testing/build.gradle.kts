@@ -22,6 +22,11 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:common"))
+    api(project(":core:model"))
+    api(project(":core:network"))
+    implementation(project(":core:database"))
+
     api(libs.junit)
     api(libs.mockk)
     api(libs.turbine)
