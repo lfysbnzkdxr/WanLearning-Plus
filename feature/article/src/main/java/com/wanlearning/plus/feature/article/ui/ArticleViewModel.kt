@@ -31,15 +31,19 @@ class ArticleViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true)
             try {
-                if (currentState) {
+                val response = if (currentState) {
                     api.uncollectArticle(articleId)
                 } else {
                     api.collectArticle(articleId)
                 }
-                _uiState.value = _uiState.value.copy(
-                    isCollected = !currentState,
-                    isLoading = false
-                )
+                if (response.errorCode == 0) {
+                    _uiState.value = _uiState.value.copy(
+                        isCollected = !currentState,
+                        isLoading = false
+                    )
+                } else {
+                    _uiState.value = _uiState.value.copy(isLoading = false)
+                }
             } catch (e: Exception) {
                 _uiState.value = _uiState.value.copy(isLoading = false)
             }

@@ -15,7 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.wanlearning.plus.core.model.Banner
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.filter
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -39,17 +39,19 @@ fun BannerCard(
         initialPage = 0,
         pageCount = { banners.size }
     )
-    val scope = rememberCoroutineScope()
-
-    // Auto-scroll
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(4000)
-            val nextPage = (pagerState.currentPage + 1) % banners.size
-            scope.launch {
-                pagerState.animateScrollToPage(nextPage)
+    // Auto-scroll: pause when user is interacting
+    LaunchedEffect(pagerState) {
+        snapshotFlow { pagerState.isScrollInProgress }
+            .filter { !it }
+            .collect {
+                while (true) {
+                    delay(4000)
+                    val nextPage = (pagerState.currentPage + 1) % banners.size
+                    pagerState.animateScrollToPage(nextPage)
+                    // Check if user started scrolling
+                    if (pagerState.isScrollInProgress) break
+                }
             }
-        }
     }
 
     Box(modifier = modifier.fillMaxWidth()) {

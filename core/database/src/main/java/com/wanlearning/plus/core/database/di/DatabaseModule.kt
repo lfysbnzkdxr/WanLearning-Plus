@@ -3,7 +3,6 @@ package com.wanlearning.plus.core.database.di
 import android.content.Context
 import androidx.room.Room
 import com.wanlearning.plus.core.database.WanLearningDatabase
-import com.wanlearning.plus.core.database.dao.ArticleDao
 import com.wanlearning.plus.core.database.dao.SearchHistoryDao
 import dagger.Module
 import dagger.Provides
@@ -24,14 +23,9 @@ object DatabaseModule {
             WanLearningDatabase::class.java,
             "wanlearning_plus.db"
         )
+            // TODO: 开发阶段使用破坏性迁移，正式发布前需实现显式 Migration
             .fallbackToDestructiveMigration()
             .build()
-    }
-
-    @Provides
-    @Singleton
-    fun provideArticleDao(database: WanLearningDatabase): ArticleDao {
-        return database.articleDao()
     }
 
     @Provides

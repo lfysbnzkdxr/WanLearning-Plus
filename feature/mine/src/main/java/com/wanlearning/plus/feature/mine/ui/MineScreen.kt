@@ -138,7 +138,7 @@ fun MineScreen(
                                 }
                             }
                             IconButton(onClick = {
-                                viewModel.refresh()
+                                viewModel.logout()
                             }) {
                                 Icon(
                                     Icons.AutoMirrored.Filled.ExitToApp,

@@ -46,7 +46,11 @@ class CacheInterceptor @Inject constructor() : Interceptor {
 
         val originalResponse = chain.proceed(request)
 
-        // 设置 60 秒客户端缓存
+        // 仅当服务端未禁止缓存时，才应用客户端 60 秒缓存策略
+        if (originalResponse.cacheControl.noStore) {
+            return originalResponse
+        }
+
         return originalResponse.newBuilder()
             .header("Cache-Control", "public, max-age=60")
             .removeHeader("Pragma")

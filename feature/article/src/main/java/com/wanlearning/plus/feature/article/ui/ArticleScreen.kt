@@ -10,6 +10,7 @@ import android.webkit.WebViewClient
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -26,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -33,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -50,6 +53,33 @@ fun ArticleScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var progress by remember { mutableIntStateOf(0) }
+    val context = LocalContext.current
+
+    // 使用 remember 创建 WebView，确保实例在重组间保持稳定
+    val webView = remember {
+        WebView(context).apply {
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.loadWithOverviewMode = true
+            settings.useWideViewPort = true
+            settings.builtInZoomControls = false
+            settings.displayZoomControls = false
+        }
+    }
+
+    // 离开页面时立即销毁 WebView，防止 Chromium 渲染进程崩溃
+    DisposableEffect(webView) {
+        onDispose {
+            webView.stopLoading()
+            webView.onPause()
+            webView.removeAllViews()
+            webView.destroy()
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -91,26 +121,16 @@ fun ArticleScreen(
             if (progress in 1..99) {
                 LinearProgressIndicator(
                     progress = { progress / 100f },
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
 
             Box(modifier = Modifier.fillMaxSize()) {
                 AndroidView(
-                    factory = { context ->
-                        WebView(context).apply {
-                            layoutParams = ViewGroup.LayoutParams(
-                                ViewGroup.LayoutParams.MATCH_PARENT,
-                                ViewGroup.LayoutParams.MATCH_PARENT
-                            )
-                            settings.javaScriptEnabled = true
-                            settings.domStorageEnabled = true
-                            settings.loadWithOverviewMode = true
-                            settings.useWideViewPort = true
-                            settings.builtInZoomControls = true
-                            settings.displayZoomControls = false
-
-                            webViewClient = object : WebViewClient() {
+                    factory = { webView },
+                    update = { wv ->
+                        if (wv.url == null) {
+                            wv.webViewClient = object : WebViewClient() {
                                 override fun shouldOverrideUrlLoading(
                                     view: WebView?,
                                     request: WebResourceRequest?
@@ -124,25 +144,13 @@ fun ArticleScreen(
                                     progress = 100
                                 }
                             }
-
-                            webChromeClient = object : WebChromeClient() {
+                            wv.webChromeClient = object : WebChromeClient() {
                                 override fun onProgressChanged(view: WebView?, newProgress: Int) {
                                     progress = newProgress
                                 }
                             }
-
-                            loadUrl(url)
+                            wv.loadUrl(url)
                         }
-                    },
-                    update = { webView ->
-                        // Handle URL updates if needed
-                    },
-                    onRelease = { webView ->
-                        webView.stopLoading()
-                        webView.webViewClient = WebViewClient()
-                        webView.webChromeClient = WebChromeClient()
-                        webView.removeAllViews()
-                        webView.destroy()
                     },
                     modifier = Modifier.fillMaxSize()
                 )

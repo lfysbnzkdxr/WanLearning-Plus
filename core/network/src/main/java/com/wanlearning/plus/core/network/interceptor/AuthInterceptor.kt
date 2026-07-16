@@ -13,8 +13,7 @@ import javax.inject.Singleton
 /**
  * 自动附加 Token 到请求头的拦截器
  * - Token 缓存在内存中，避免在 OkHttp 分发线程上执行 DataStore 磁盘 I/O
- * - 应用启动时异步预加载 Token
- * - 登录/登出后通过 [updateToken] 更新缓存
+ * - 持续观察 TokenManager 的 tokenFlow，登录/登出后自动同步内存缓存
  */
 @Singleton
 class AuthInterceptor @Inject constructor(
@@ -27,13 +26,15 @@ class AuthInterceptor @Inject constructor(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     init {
-        // 异步预加载 Token，避免在 intercept 中阻塞 OkHttp 分发线程
+        // 持续观察 Token 变化，登录/登出/重启后自动同步内存缓存
         scope.launch {
-            cachedToken = tokenManager.getToken()
+            tokenManager.tokenFlow.collect { token ->
+                cachedToken = token
+            }
         }
     }
 
-    /** 登录/登出后调用，更新缓存的 Token */
+    /** 手动更新缓存的 Token（备用） */
     fun updateToken(token: String?) {
         cachedToken = token
     }

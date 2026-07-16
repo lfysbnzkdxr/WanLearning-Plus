@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -67,6 +68,9 @@ fun HomeScreen(
                 TopAppBar(
                     title = { Text("首页") },
                     actions = {
+                        IconButton(onClick = { viewModel.refresh() }) {
+                            Icon(Icons.Default.Refresh, contentDescription = "刷新")
+                        }
                         IconButton(onClick = onSearchClick) {
                             Icon(Icons.Default.Search, contentDescription = "搜索")
                         }
@@ -83,7 +87,10 @@ fun HomeScreen(
                     is UiState.Success -> {
                         BannerCard(
                             banners = bannerState.data,
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth(),
+                            onBannerClick = { banner ->
+                                onArticleClick(banner.id, banner.url, banner.title)
+                            }
                         )
                     }
                     is UiState.Loading -> {

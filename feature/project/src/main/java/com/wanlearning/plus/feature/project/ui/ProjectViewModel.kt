@@ -100,4 +100,11 @@ class ProjectViewModel @Inject constructor(
                 }
         }
     }
+
+    fun updateArticleCollect(articleId: Long, isCollected: Boolean) {
+        val updatedArticles = _uiState.value.articles.map { article ->
+            if (article.id == articleId) article.copy(collect = isCollected) else article
+        }
+        _uiState.value = _uiState.value.copy(articles = updatedArticles)
+    }
 }

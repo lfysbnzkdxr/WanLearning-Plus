@@ -55,10 +55,6 @@ dependencies {
     // Navigation
     implementation(libs.navigation.compose)
 
-    // Paging
-    implementation(libs.paging.runtime)
-    implementation(libs.paging.compose)
-
     // Coil
     implementation(libs.coil.compose)
 

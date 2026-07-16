@@ -95,33 +95,33 @@ class SearchViewModel @Inject constructor(
         val state = _uiState.value
         if (state.isLoadMore || !state.hasMore || state.query.isBlank()) return
         _uiState.value = state.copy(isLoadMore = true)
-        performSearch(state.query, state.currentPage + 1)
+        viewModelScope.launch {
+            performSearch(state.query, state.currentPage + 1)
+        }
     }
 
-    private fun performSearch(keyword: String, page: Int) {
-        viewModelScope.launch {
-            repository.search(page, keyword)
-                .onSuccess { pageData ->
-                    val list = _uiState.value.articles.toMutableList()
-                    if (page == 0) list.clear()
-                    list.addAll(pageData.datas)
+    private suspend fun performSearch(keyword: String, page: Int) {
+        repository.search(page, keyword)
+            .onSuccess { pageData ->
+                val list = _uiState.value.articles.toMutableList()
+                if (page == 0) list.clear()
+                list.addAll(pageData.datas)
+                _uiState.value = _uiState.value.copy(
+                    articles = list,
+                    searchResults = if (list.isEmpty()) UiState.Empty else UiState.Success(list),
+                    currentPage = page,
+                    isLoadMore = false,
+                    hasMore = pageData.curPage < pageData.pageCount - 1
+                )
+            }
+            .onFailure {
+                _uiState.value = _uiState.value.copy(isLoadMore = false)
+                if (page == 0) {
                     _uiState.value = _uiState.value.copy(
-                        articles = list,
-                        searchResults = if (list.isEmpty()) UiState.Empty else UiState.Success(list),
-                        currentPage = page,
-                        isLoadMore = false,
-                        hasMore = pageData.curPage < pageData.pageCount - 1
+                        searchResults = UiState.Error(it.message ?: "搜索失败")
                     )
                 }
-                .onFailure {
-                    _uiState.value = _uiState.value.copy(isLoadMore = false)
-                    if (page == 0) {
-                        _uiState.value = _uiState.value.copy(
-                            searchResults = UiState.Error(it.message ?: "搜索失败")
-                        )
-                    }
-                }
-        }
+            }
     }
 
     fun deleteHistoryItem(id: Long) {
@@ -130,5 +130,12 @@ class SearchViewModel @Inject constructor(
 
     fun clearHistory() {
         viewModelScope.launch { repository.clearSearchHistory() }
+    }
+
+    fun updateArticleCollect(articleId: Long, isCollected: Boolean) {
+        val updatedArticles = _uiState.value.articles.map { article ->
+            if (article.id == articleId) article.copy(collect = isCollected) else article
+        }
+        _uiState.value = _uiState.value.copy(articles = updatedArticles)
     }
 }

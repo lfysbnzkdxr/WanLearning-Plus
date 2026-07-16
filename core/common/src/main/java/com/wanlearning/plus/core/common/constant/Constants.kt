@@ -11,4 +11,13 @@ object Constants {
     const val PAGE_SIZE = 20
     const val CACHE_SIZE = 10 * 1024 * 1024L // 10MB
     const val CACHE_DIR = "cache/wanandroid"
+
+    // 导航路由常量
+    const val ROUTE_HOME = "home"
+    const val ROUTE_PROJECT = "project"
+    const val ROUTE_WECHAT = "wechat"
+    const val ROUTE_MINE = "mine"
+    const val ROUTE_SEARCH = "search"
+    const val ROUTE_LOGIN = "login"
+    const val ROUTE_ARTICLE = "article/{articleId}/{url}/{title}"
 }

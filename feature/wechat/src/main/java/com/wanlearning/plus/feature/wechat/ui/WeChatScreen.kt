@@ -83,7 +83,9 @@ fun WeChatScreen(
                             ArticleListItem(
                                 article = article,
                                 onItemClick = { onArticleClick(article.id, article.link, article.title) },
-                                onCollectClick = {}
+                                onCollectClick = { isCollected ->
+                                    viewModel.updateArticleCollect(article.id, isCollected)
+                                }
                             )
                         }
                         if (uiState.isLoadMore) {

@@ -134,4 +134,11 @@ class MineViewModel @Inject constructor(
             loadCollectList(0)
         }
     }
+
+    fun logout() {
+        viewModelScope.launch {
+            repository.logout()
+            _uiState.value = MineUiState()
+        }
+    }
 }

@@ -68,7 +68,7 @@ object NetworkModule {
             .connectTimeout(Constants.CONNECT_TIMEOUT, TimeUnit.SECONDS)
             .readTimeout(Constants.READ_TIMEOUT, TimeUnit.SECONDS)
             .writeTimeout(Constants.WRITE_TIMEOUT, TimeUnit.SECONDS)
-            .addInterceptor(authInterceptor)
+            .addNetworkInterceptor(authInterceptor)
             .addNetworkInterceptor(cacheInterceptor)
             .addInterceptor(loggingInterceptor)
             .cache(cache)

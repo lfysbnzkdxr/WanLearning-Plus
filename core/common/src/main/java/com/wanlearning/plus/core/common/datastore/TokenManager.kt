@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -24,7 +25,7 @@ class TokenManager @Inject constructor(
         private val KEY_TOKEN = stringPreferencesKey("token")
         private val KEY_USERNAME = stringPreferencesKey("username")
         private val KEY_USER_ID = intPreferencesKey("user_id")
-        private val KEY_IS_LOGIN = stringPreferencesKey("is_login")
+        private val KEY_IS_LOGIN = booleanPreferencesKey("is_login")
     }
 
     /** 保存登录信息 */
@@ -33,7 +34,7 @@ class TokenManager @Inject constructor(
             prefs[KEY_TOKEN] = token
             prefs[KEY_USERNAME] = username
             prefs[KEY_USER_ID] = userId
-            prefs[KEY_IS_LOGIN] = "true"
+            prefs[KEY_IS_LOGIN] = true
         }
     }
 
@@ -61,11 +62,11 @@ class TokenManager @Inject constructor(
 
     /** 观察登录状态 */
     val isLoginFlow: Flow<Boolean> = context.tokenDataStore.data.map { prefs ->
-        prefs[KEY_IS_LOGIN] == "true"
+        prefs[KEY_IS_LOGIN] == true
     }
 
     /** 获取登录状态（一次性） */
     suspend fun isLogin(): Boolean {
-        return context.tokenDataStore.data.first()[KEY_IS_LOGIN] == "true"
+        return context.tokenDataStore.data.first()[KEY_IS_LOGIN] == true
     }
 }

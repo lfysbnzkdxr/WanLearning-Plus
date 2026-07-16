@@ -20,7 +20,7 @@ fun AppNavigation(
 ) {
     NavHost(
         navController = navController,
-        startDestination = "home",
+        startDestination = Screen.HOME,
         modifier = modifier
     ) {
         // Bottom nav destinations
@@ -29,7 +29,7 @@ fun AppNavigation(
                 navController.navigate(articleRoute(articleId, url, title))
             },
             onSearchClick = {
-                navController.navigate("search")
+                navController.navigate(Screen.SEARCH)
             }
         )
 
@@ -47,7 +47,7 @@ fun AppNavigation(
 
         mineScreen(
             onLoginClick = {
-                navController.navigate("login")
+                navController.navigate(Screen.LOGIN)
             },
             onCollectClick = { articleId, url, title ->
                 navController.navigate(articleRoute(articleId, url, title))
