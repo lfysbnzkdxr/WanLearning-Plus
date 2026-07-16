@@ -1,0 +1,12 @@
+﻿*.iml
+.gradle
+/local.properties
+/.idea
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+
+# 项目设计方案（不提交）
+项目设计方案.md
